@@ -78,6 +78,17 @@ pytest -q
 
 SQL queries are available in [`src/customer_analysis.sql`](src/customer_analysis.sql).
 
+The queries are written for PostgreSQL and run against a table named `customer`. To create it from the cleaned data:
+
+```python
+from sqlalchemy import create_engine
+
+from src.data_processing import load_customer_data, to_sql_table
+
+engine = create_engine("postgresql://user:password@localhost:5432/retail")
+to_sql_table(load_customer_data()).to_sql("customer", engine, index=False, if_exists="replace")
+```
+
 ## Folder Structure
 
 ```text

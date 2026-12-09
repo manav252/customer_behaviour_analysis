@@ -35,3 +35,15 @@ def load_customer_data(path: Path = DATA_PATH) -> pd.DataFrame:
         labels=["18-24", "25-34", "35-44", "45-54", "55+"],
     )
     return df
+
+
+def to_sql_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Shape cleaned data like the ``customer`` table used in customer_analysis.sql.
+
+    The SQL queries refer to ``purchase_amount`` rather than ``purchase_amount_usd``
+    and expect ``age_group`` as plain text.
+    """
+    table = df.rename(columns={"purchase_amount_usd": "purchase_amount"})
+    if "age_group" in table.columns:
+        table["age_group"] = table["age_group"].astype(str)
+    return table
