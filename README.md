@@ -78,7 +78,7 @@ pytest -q
 
 SQL queries are available in [`src/customer_analysis.sql`](src/customer_analysis.sql).
 
-The queries are written for PostgreSQL and run against a table named `customer`. To create it from the cleaned data:
+The queries are written for PostgreSQL and run against a table named `customer`. To create it from the cleaned data (needs `pip install sqlalchemy psycopg2-binary`):
 
 ```python
 from sqlalchemy import create_engine
