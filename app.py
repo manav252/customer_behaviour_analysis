@@ -28,7 +28,7 @@ def draw_bar(data: pd.DataFrame, x: str, y: str, title: str, color: str = "#2F80
     ax.set_xlabel("")
     ax.set_ylabel("")
     ax.tick_params(axis="x", rotation=25)
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
 
 
 st.set_page_config(
@@ -59,7 +59,7 @@ with overview_tab:
     col4.metric("Median Previous Purchases", f"{repeat_purchase_median:.0f}")
 
     st.subheader("Cleaned Data Preview")
-    st.dataframe(df.head(20), use_container_width=True)
+    st.dataframe(df.head(20), width="stretch")
 
 with revenue_tab:
     col1, col2 = st.columns(2)
@@ -93,7 +93,7 @@ with behavior_tab:
         fig, ax = plt.subplots(figsize=(8, 4))
         sns.histplot(df["review_rating"], bins=12, kde=True, ax=ax, color="#2F80ED")
         ax.set_title("Review Rating Distribution")
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
 
     frequency_revenue = average_purchase_by(df, "frequency_of_purchases", sort=True)
     draw_bar(frequency_revenue, "frequency_of_purchases", "avg_purchase_amount", "Average Purchase by Frequency")
