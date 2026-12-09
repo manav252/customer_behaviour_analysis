@@ -7,7 +7,7 @@ import streamlit as st
 
 from src.data_processing import load_customer_data
 from src.feature_engineering import add_customer_segments
-from src.visualization import revenue_by_category
+from src.visualization import average_purchase_by, revenue_by, revenue_by_category, segment_summary
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -67,48 +67,27 @@ with revenue_tab:
         category_revenue = revenue_by_category(df)
         draw_bar(category_revenue, "category", "purchase_amount_usd", "Revenue by Category")
     with col2:
-        season_revenue = (
-            df.groupby("season", as_index=False)["purchase_amount_usd"]
-            .sum()
-            .sort_values("purchase_amount_usd", ascending=False)
-        )
+        season_revenue = revenue_by(df, "season")
         draw_bar(season_revenue, "season", "purchase_amount_usd", "Revenue by Season", "#27AE60")
 
-    location_revenue = (
-        df.groupby("location", as_index=False)["purchase_amount_usd"]
-        .sum()
-        .sort_values("purchase_amount_usd", ascending=False)
-        .head(10)
-    )
+    location_revenue = revenue_by(df, "location", top=10)
     draw_bar(location_revenue, "location", "purchase_amount_usd", "Top 10 Locations by Revenue", "#9B51E0")
 
 with segments_tab:
     col1, col2 = st.columns(2)
     with col1:
-        segment_summary = (
-            df.groupby("customer_segment", observed=True)
-            .agg(customers=("customer_id", "count"), avg_spend=("purchase_amount_usd", "mean"))
-            .reset_index()
-        )
-        draw_bar(segment_summary, "customer_segment", "customers", "Customer Count by Segment")
+        segments = segment_summary(df)
+        draw_bar(segments, "customer_segment", "customers", "Customer Count by Segment")
     with col2:
-        draw_bar(segment_summary, "customer_segment", "avg_spend", "Average Spend by Segment", "#F2994A")
+        draw_bar(segments, "customer_segment", "avg_spend", "Average Spend by Segment", "#F2994A")
 
-    subscription_summary = (
-        df.groupby("subscription_status", as_index=False)["purchase_amount_usd"]
-        .mean()
-        .rename(columns={"purchase_amount_usd": "avg_purchase_amount"})
-    )
+    subscription_summary = average_purchase_by(df, "subscription_status")
     draw_bar(subscription_summary, "subscription_status", "avg_purchase_amount", "Average Purchase by Subscription Status")
 
 with behavior_tab:
     col1, col2 = st.columns(2)
     with col1:
-        discount_summary = (
-            df.groupby("discount_applied", as_index=False)["purchase_amount_usd"]
-            .mean()
-            .rename(columns={"purchase_amount_usd": "avg_purchase_amount"})
-        )
+        discount_summary = average_purchase_by(df, "discount_applied")
         draw_bar(discount_summary, "discount_applied", "avg_purchase_amount", "Average Purchase by Discount Usage")
     with col2:
         fig, ax = plt.subplots(figsize=(8, 4))
@@ -116,9 +95,5 @@ with behavior_tab:
         ax.set_title("Review Rating Distribution")
         st.pyplot(fig, use_container_width=True)
 
-    frequency_revenue = (
-        df.groupby("frequency_of_purchases", as_index=False)["purchase_amount_usd"]
-        .mean()
-        .sort_values("purchase_amount_usd", ascending=False)
-    )
-    draw_bar(frequency_revenue, "frequency_of_purchases", "purchase_amount_usd", "Average Purchase by Frequency")
+    frequency_revenue = average_purchase_by(df, "frequency_of_purchases", sort=True)
+    draw_bar(frequency_revenue, "frequency_of_purchases", "avg_purchase_amount", "Average Purchase by Frequency")
