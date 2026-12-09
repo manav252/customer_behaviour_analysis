@@ -32,3 +32,13 @@ def test_customer_segments_match_sql_definition():
 def test_currency_usd_formats_thousands_and_cents():
     assert currency_usd(1234.5) == "$1,234.50"
     assert currency_usd(0) == "$0.00"
+
+
+def test_rows_with_invalid_amounts_are_dropped(tmp_path):
+    csv = tmp_path / "sample.csv"
+    csv.write_text(
+        "Customer ID,Age,Purchase Amount (USD)\n1,30,20\n2,40,abc\n3,50,-5\n4,60,\n5,25,0\n",
+        encoding="utf-8",
+    )
+    df = load_customer_data(csv)
+    assert list(df["customer_id"]) == [1]

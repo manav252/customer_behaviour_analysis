@@ -28,6 +28,7 @@ def load_customer_data(path: Path = DATA_PATH) -> pd.DataFrame:
     df["purchase_amount_usd"] = pd.to_numeric(
         df["purchase_amount_usd"], errors="coerce"
     )
+    df = df[df["purchase_amount_usd"] > 0].reset_index(drop=True)
     df["age_group"] = pd.cut(
         df["age"],
         bins=[0, 24, 34, 44, 54, 100],
