@@ -23,7 +23,7 @@ def test_age_groups_cover_every_customer():
 
 
 def test_customer_segments_match_sql_definition():
-    # Same rules as Q7 in src/customer_analysis.sql: 1 = New, 2-10 = Returning, >10 = Loyal.
+    # Same rules as Q7 in src/customer_analysis.sql: 0-1 = New, 2-10 = Returning, >10 = Loyal.
     df = pd.DataFrame({"previous_purchases": [1, 2, 10, 11, 50]})
     segments = add_customer_segments(df)["customer_segment"]
     assert list(segments) == ["New", "Returning", "Returning", "Loyal", "Loyal"]

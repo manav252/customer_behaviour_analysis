@@ -1,5 +1,6 @@
 import sqlite3
 
+import pandas as pd
 import pytest
 
 from src.data_processing import DATA_PATH, load_customer_data, to_sql_table
@@ -36,7 +37,7 @@ def test_sql_segments_match_python_segments(connection):
         conn.execute(
             """
             SELECT CASE
-                WHEN previous_purchases = 1 THEN 'New'
+                WHEN previous_purchases <= 1 THEN 'New'
                 WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
                 ELSE 'Loyal'
             END AS segment, COUNT(*)
@@ -53,3 +54,16 @@ def test_revenue_by_age_group_covers_all_rows(connection):
     rows = conn.execute("SELECT age_group, SUM(purchase_amount) FROM customer GROUP BY age_group").fetchall()
     assert "nan" not in {group for group, _ in rows}
     assert sum(total for _, total in rows) == df["purchase_amount_usd"].sum()
+
+
+def test_first_time_buyers_with_zero_previous_purchases_are_new():
+    sql = (DATA_PATH.parents[1] / "src" / "customer_analysis.sql").read_text(encoding="utf-8")
+    case = sql[sql.index("CASE", sql.index("Q7.")) : sql.index("END AS customer_segment")]
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE customer (previous_purchases INTEGER)")
+    conn.executemany("INSERT INTO customer VALUES (?)", [(0,), (1,), (2,), (11,)])
+    sql_segments = [row[0] for row in conn.execute(f"SELECT {case} END FROM customer ORDER BY previous_purchases")]
+    conn.close()
+    python_segments = add_customer_segments(pd.DataFrame({"previous_purchases": [0, 1, 2, 11]}))
+    assert sql_segments == ["New", "New", "Returning", "Loyal"]
+    assert sql_segments == list(python_segments["customer_segment"])
