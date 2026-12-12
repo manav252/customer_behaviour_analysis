@@ -76,6 +76,8 @@ Run tests:
 pytest -q
 ```
 
+`tests/test_app.py` runs the whole dashboard with Streamlit's `AppTest`, so a broken chart or column rename fails the test suite instead of only showing up in the browser.
+
 SQL queries are available in [`src/customer_analysis.sql`](src/customer_analysis.sql).
 
 The queries are written for PostgreSQL and run against a table named `customer`. To create it from the cleaned data (needs `pip install sqlalchemy psycopg2-binary`):
