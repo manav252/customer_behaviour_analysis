@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12
+
+- Q7 in `customer_analysis.sql` now treats 0 previous purchases as New, matching the pandas segments.
+- Customers older than 100 fall into the 55+ age group, non-numeric ages are treated as missing, and `to_sql_table` stores unknown age groups as NULL instead of "nan".
+- The dashboard closes its matplotlib figures after drawing them.
+
 ## 2026-12-09
 
 - Rows with missing, non-numeric or non-positive purchase amounts are now dropped during loading.
