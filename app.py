@@ -29,6 +29,7 @@ def draw_bar(data: pd.DataFrame, x: str, y: str, title: str, color: str = "#2F80
     ax.set_ylabel("")
     ax.tick_params(axis="x", rotation=25)
     st.pyplot(fig, width="stretch")
+    plt.close(fig)
 
 
 st.set_page_config(
@@ -94,6 +95,7 @@ with behavior_tab:
         sns.histplot(df["review_rating"], bins=12, kde=True, ax=ax, color="#2F80ED")
         ax.set_title("Review Rating Distribution")
         st.pyplot(fig, width="stretch")
+        plt.close(fig)
 
     frequency_revenue = average_purchase_by(df, "frequency_of_purchases", sort=True)
     draw_bar(frequency_revenue, "frequency_of_purchases", "avg_purchase_amount", "Average Purchase by Frequency")
