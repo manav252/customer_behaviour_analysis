@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.data_processing import clean_column_names, load_customer_data
+from src.data_processing import clean_column_names, load_customer_data, to_sql_table
 from src.feature_engineering import add_customer_segments
 from src.utils import currency_usd
 
@@ -42,3 +42,14 @@ def test_rows_with_invalid_amounts_are_dropped(tmp_path):
     )
     df = load_customer_data(csv)
     assert list(df["customer_id"]) == [1]
+
+
+def test_age_groups_handle_old_and_unknown_ages(tmp_path):
+    csv = tmp_path / "sample.csv"
+    csv.write_text(
+        "Customer ID,Age,Purchase Amount (USD)\n1,24,10\n2,55,10\n3,101,10\n4,unknown,10\n",
+        encoding="utf-8",
+    )
+    df = load_customer_data(csv)
+    assert list(df["age_group"].astype(object).where(df["age_group"].notna(), None)) == ["18-24", "55+", "55+", None]
+    assert list(to_sql_table(df)["age_group"]) == ["18-24", "55+", "55+", None]

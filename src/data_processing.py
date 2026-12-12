@@ -29,9 +29,10 @@ def load_customer_data(path: Path = DATA_PATH) -> pd.DataFrame:
         df["purchase_amount_usd"], errors="coerce"
     )
     df = df[df["purchase_amount_usd"] > 0].reset_index(drop=True)
+    df["age"] = pd.to_numeric(df["age"], errors="coerce")
     df["age_group"] = pd.cut(
         df["age"],
-        bins=[0, 24, 34, 44, 54, 100],
+        bins=[0, 24, 34, 44, 54, float("inf")],
         labels=["18-24", "25-34", "35-44", "45-54", "55+"],
     )
     return df
@@ -41,9 +42,10 @@ def to_sql_table(df: pd.DataFrame) -> pd.DataFrame:
     """Shape cleaned data like the ``customer`` table used in customer_analysis.sql.
 
     The SQL queries refer to ``purchase_amount`` rather than ``purchase_amount_usd``
-    and expect ``age_group`` as plain text.
+    and expect ``age_group`` as plain text, with unknown ages left as NULL.
     """
     table = df.rename(columns={"purchase_amount_usd": "purchase_amount"})
     if "age_group" in table.columns:
-        table["age_group"] = table["age_group"].astype(str)
+        # Keep unknown ages as NULL rather than the string "nan".
+        table["age_group"] = table["age_group"].astype(object).where(table["age_group"].notna(), None)
     return table
